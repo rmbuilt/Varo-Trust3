@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>VERO BANK · secure step by step</title>
+    <!-- Tailwind + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .modal-transition { transition: opacity 0.2s ease, visibility 0.2s; }
+        .chat-message-user { background-color: #e6f0ff; border-radius: 18px 18px 4px 18px; }
+        .chat-message-ai { background-color: #f1f3f5; border-radius: 18px 18px 18px 4px; }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen flex items-center justify-center p-2 sm:p-4"
+      style="background: linear-gradient(145deg, #0b2b44 0%, #123b56 100%);">
+
+    <!-- main container -->
+    <div class="w-full max-w-md md:max-w-2xl lg:max-w-4xl">
+
+        <!-- ========== REGISTRATION SCREEN ========== -->
+        <div id="registerScreen" class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md mx-auto border border-white/30">
+            <div class="text-center mb-8">
+                <i class="fas fa-shield-halved text-5xl text-cyan-700 mb-3"></i>
+                <h1 class="text-4xl font-bold text-slate-800">VERO <span class="text-cyan-700">BANK</span></h1>
+                <p class="text-slate-500 text-sm mt-1">create secure account</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="far fa-envelope mr-2"></i>Email</label>
+                    <input type="email" id="regEmail" value="alex@vero.com" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="fas fa-lock mr-2"></i>Password</label>
+                    <input type="password" id="regPassword" value="pass123" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="fas fa-lock mr-2"></i>Confirm password</label>
+                    <input type="password" id="regConfirm" value="pass123" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+                <button id="registerBtn" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+                <p class="text-xs text-center text-slate-500 mt-4">
+                    Already have an account? <button id="gotoLoginFromReg" class="text-cyan-700 font-medium">Sign in</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- ========== LOGIN SCREEN ========== -->
+        <div id="loginScreen" class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl p-8 max-w-md mx-auto border border-white/30">
+            <div class="text-center mb-8">
+                <i class="fas fa-shield-halved text-5xl text-cyan-700 mb-3"></i>
+                <h1 class="text-4xl font-bold text-slate-800">VERO <span class="text-cyan-700">BANK</span></h1>
+                <p class="text-slate-500 text-sm mt-1">secure · encrypted</p>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="far fa-envelope mr-2"></i>Email</label>
+                    <input type="email" id="loginEmail" value="alex@vero.com" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1"><i class="fas fa-lock mr-2"></i>Password</label>
+                    <input type="password" id="loginPassword" value="pass123" class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+                <button id="loginBtn" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white font-semibold py-3 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i> Sign in
+                </button>
+                <p class="text-xs text-center text-slate-500 mt-4">
+                    New user? <button id="gotoRegisterFromLogin" class="text-cyan-700 font-medium">Create account</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- ========== MAIN APPLICATION (after login) ========== -->
+        <div id="mainApp" class="hidden bg-white/95 backdrop-blur-sm rounded-3xl shadow-2xl overflow-hidden border border-white/40">
+            <!-- header with welcome, email, total balance -->
+            <div id="dashboardHeader" class="bg-gradient-to-r from-cyan-800 to-cyan-900 px-5 py-4 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-sm opacity-90">Welcome,</span>
+                        <h2 class="font-bold text-lg" id="headerEmail">alex@vero.com</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs opacity-80">Total balance</span>
+                        <div class="text-2xl font-bold tracking-tight" id="headerTotalBalance">$0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- bottom nav + dynamic content pane -->
+            <div class="flex flex-col h-[560px] md:h-[600px]">
+                <div id="contentPane" class="flex-1 overflow-y-auto p-4 bg-slate-50/80"></div>
+                <!-- bottom navigation -->
+                <div class="flex justify-around items-center bg-white border-t border-slate-200 py-2 px-2 text-xs text-slate-500">
+                    <button class="nav-btn flex flex-col items-center p-2 flex-1 rounded-xl" data-tab="home"><i class="fas fa-home text-xl mb-0.5"></i><span>Home</span></button>
+                    <button class="nav-btn flex flex-col items-center p-2 flex-1 rounded-xl" data-tab="transfer"><i class="fas fa-right-left text-xl mb-0.5"></i><span>Transfer</span></button>
+                    <button class="nav-btn flex flex-col items-center p-2 flex-1 rounded-xl" data-tab="history"><i class="fas fa-clock text-xl mb-0.5"></i><span>History</span></button>
+                    <button class="nav-btn flex flex-col items-center p-2 flex-1 rounded-xl" data-tab="cards"><i class="fas fa-credit-card text-xl mb-0.5"></i><span>Cards</span></button>
+                    <button class="nav-btn flex flex-col items-center p-2 flex-1 rounded-xl" data-tab="ai"><i class="fas fa-robot text-xl mb-0.5"></i><span>AI</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MODALS ========== -->
+    <!-- Transfer step modal (wizard) -->
+    <div id="transferModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50 modal-transition">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto" id="transferModalContent">
+            <!-- dynamic steps injected via js -->
+        </div>
+    </div>
+
+    <!-- Receipt modal -->
+    <div id="receiptModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 border-t-4 border-cyan-600" id="receiptContent">
+            <!-- dynamic -->
+        </div>
+    </div>
+
+    <!-- Success dashboard (post-transfer) modal -->
+    <div id="successDashboardModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5" id="successDashboardContent">
+            <!-- dynamic -->
+        </div>
+    </div>
+
+    <!-- AI chat modal -->
+    <div id="aiChatModal" class="fixed inset-0 bg-black/40 flex items-end justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-3xl w-full max-w-md h-[500px] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between p-4 border-b">
+                <span class="font-bold text-cyan-800"><i class="fas fa-robot mr-2"></i>Stander Assist</span>
+                <button id="closeAiChat" class="text-slate-500"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <div class="chat-message-ai p-3 max-w-[80%] self-start">Hi — I'm Stander Assist. How can I help today? 😊</div>
+            </div>
+            <div class="p-3 border-t flex gap-2">
+                <input type="text" id="chatInput" placeholder="Ask anything..." class="flex-1 border rounded-full px-4 py-2 text-sm focus:outline-none">
+                <button id="sendChatBtn" class="bg-cyan-700 text-white p-2 rounded-full w-10 h-10"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- floating AI icon -->
+    <button id="aiFloatingIcon" class="fixed bottom-20 right-4 bg-cyan-700 text-white p-4 rounded-full shadow-lg z-40"><i class="fas fa-robot text-xl"></i></button>
+
+    <script>
+        (function() {
+            // ---------- SECURE FAKE BACKEND ----------
+            // In-memory "database"
+            let users = {}; // key: email, value: { id, email, passwordHash (fake), accounts, transactions, cards }
+            let currentUser = null;
+            let authToken = null; // simple simulation
+
+            // Helper: fake hash (just reverse for demo)
+            function hashPassword(pwd) { return btoa(pwd).split('').reverse().join(''); }
+            function verifyPassword(pwd, hash) { return hashPassword(pwd) === hash; }
+
+            // Generate unique user ID
+            function generateUserId() { return 'U' + Date.now() + Math.floor(Math.random()*1000); }
+
+            // Default accounts
+            function createDefaultAccounts() {
+                return {
+                    checking: { number: '••••4321', balance: 5280.75, masked: '••••4321' },
+                    savings: { number: '••••8765', balance: 12350.40, masked: '••••8765' }
+                };
+            }
+
+            // Prepopulate a test user (alex@vero.com)
+            (function initTestUser() {
+                let email = 'alex@vero.com';
+                let pwd = 'pass123';
+                let userId = generateUserId();
+                users[email] = {
+                    id: userId,
+                    email: email,
+                    passwordHash: hashPassword(pwd),
+                    accounts: createDefaultAccounts(),
+                    transactions: [
+                        { id: 'T1', date: '2025-03-15', desc: 'Starbucks', amount: -8.75, from: 'checking', to: '', ref: 'VERO1001', status: 'SUCCESSFUL' },
+                        { id: 'T2', date: '2025-03-14', desc: 'Salary deposit', amount: 3200.00, from: '', to: 'savings', ref: 'VERO1002', status: 'SUCCESSFUL' },
+                        { id: 'T3', date: '2025-03-12', desc: 'Transfer to savings', amount: -200.00, from: 'checking', to: 'savings', ref: 'VERO1003', status: 'SUCCESSFUL' },
+                        { id: 'T4', date: '2025-03-10', desc: 'Electric bill', amount: -95.40, from: 'checking', to: '', ref: 'VERO1004', status: 'SUCCESSFUL' },
+                        { id: 'T5', date: '2025-03-08', desc: 'Interest', amount: 12.34, from: '', to: 'savings', ref: 'VERO1005', status: 'SUCCESSFUL' }
+                    ],
+                    cards: {
+                        main: { last4: '4321', frozen: false, limit: 5000 }
+                    }
+                };
+            })();
+
+            // ---------- UI SCREENS ----------
+            const registerScreen = document.getElementById('registerScreen');
+            const loginScreen = document.getElementById('loginScreen');
+            const mainApp = document.getElementById('mainApp');
+            const headerEmail = document.getElementById('headerEmail');
+            const headerTotalBalance = document.getElementById('headerTotalBalance');
+
+            // Navigation between login/register
+            document.getElementById('gotoLoginFromReg').addEventListener('click', () => {
+                registerScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+            document.getElementById('gotoRegisterFromLogin').addEventListener('click', () => {
+                loginScreen.classList.add('hidden');
+                registerScreen.classList.remove('hidden');
+            });
+
+            // Registration
+            document.getElementById('registerBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('regEmail').value.trim();
+                const pwd = document.getElementById('regPassword').value;
+                const confirm = document.getElementById('regConfirm').value;
+                if (!email || !pwd || pwd !== confirm) { alert('Check email/password match'); return; }
+                if (users[email]) { alert('User already exists'); return; }
+                // create user
+                const userId = generateUserId();
+                users[email] = {
+                    id: userId,
+                    email: email,
+                    passwordHash: hashPassword(pwd),
+                    accounts: createDefaultAccounts(),
+                    transactions: [],
+                    cards: { main: { last4: '4321', frozen: false, limit: 5000 } }
+                };
+                alert('Registration successful! Please login.');
+                registerScreen.classList.add('hidden');
+                loginScreen.classList.remove('hidden');
+            });
+
+            // Login
+            document.getElementById('loginBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value.trim();
+                const pwd = document.getElementById('loginPassword').value;
+                const user = users[email];
+                if (!user || !verifyPassword(pwd, user.passwordHash)) {
+                    alert('Invalid email or password');
+                    return;
+                }
+                // Generate token (fake)
+                authToken = 'token_' + Date.now();
+                currentUser = user;
+                // Update header
+                headerEmail.innerText = user.email;
+                updateTotalBalance();
+                // Show main app
+                loginScreen.classList.add('hidden');
+                registerScreen.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                renderHome(); // default tab
+            });
+
+            // Logout (not explicitly in UI, but we can add a small logout in header later)
+            // For now, we can add a hidden logout? but not needed.
+
+            function updateTotalBalance() {
+                if (!currentUser) return;
+                let total = currentUser.accounts.checking.balance + currentUser.accounts.savings.balance;
+                headerTotalBalance.innerText = '$' + total.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            }
+
+            // ---------- RENDER FUNCTIONS FOR BOTTOM NAV ----------
+            const pane = document.getElementById('contentPane');
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.addEventListener('click', (e) => {
+                const tab = btn.dataset.tab;
+                if (tab === 'home') renderHome();
+                else if (tab === 'transfer') showTransferModal(); // open modal instead of inline
+                else if (tab === 'history') renderHistory();
+                else if (tab === 'cards') renderCards();
+                else if (tab === 'ai') openAIChat();
+                // highlight active
+                navBtns.forEach(b => b.classList.remove('text-cyan-700', 'font-medium'));
+                btn.classList.add('text-cyan-700', 'font-medium');
+            }));
+
+            // ----- HOME DASHBOARD (professional) -----
+            function renderHome() {
+                if (!currentUser) return;
+                const acc = currentUser.accounts;
+                const transactions = currentUser.transactions.slice(-5).reverse(); // last 5
+                let accountsHtml = `
+                    <div class="grid grid-cols-2 gap-3 mb-5">
+                        <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border">
+                            <span class="text-xs text-slate-500 flex items-center"><i class="fas fa-credit-card mr-1 text-blue-600"></i>Checking ${acc.checking.masked}</span>
+                            <span class="text-2xl font-bold">$${acc.checking.balance.toFixed(2)}</span>
+                        </div>
+                        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-4 border">
+                            <span class="text-xs text-slate-500 flex items-center"><i class="fas fa-piggy-bank mr-1 text-emerald-600"></i>Savings ${acc.savings.masked}</span>
+                            <span class="text-2xl font-bold">$${acc.savings.balance.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+                let quickActions = `
+                    <div class="grid grid-cols-3 gap-2 mb-5">
+                        <button id="homeTransfer" class="bg-white p-3 rounded-xl border shadow-sm flex flex-col items-center"><i class="fas fa-right-left text-cyan-700 text-xl mb-1"></i><span class="text-xs">Transfer</span></button>
+                        <button id="homeDeposit" class="bg-white p-3 rounded-xl border shadow-sm flex flex-col items-center"><i class="fas fa-arrow-down-to-bracket text-cyan-700 text-xl mb-1"></i><span class="text-xs">Deposit</span></button>
+                        <button id="homeBillPay" class="bg-white p-3 rounded-xl border shadow-sm flex flex-col items-center"><i class="fas fa-file-invoice text-cyan-700 text-xl mb-1"></i><span class="text-xs">Pay Bills</span></button>
+                    </div>
+                `;
+                let insights = `
+                    <div class="bg-white rounded-xl p-4 border">
+                        <h4 class="font-semibold text-sm mb-2 flex items-center gap-1"><i class="fas fa-clock text-cyan-600"></i> Recent transactions</h4>
+                        <div class="space-y-2">
+                            ${transactions.map(t => `
+                                <div class="flex justify-between text-sm border-b pb-1 last:border-0">
+                                    <span class="text-slate-600">${t.desc}</span>
+                                    <span class="${t.amount > 0 ? 'text-green-600' : 'text-red-600'}">$${Math.abs(t.amount).toFixed(2)}</span>
+                                </div>`).join('')}
+                        </div>
+                    </div>
+                `;
+                pane.innerHTML = accountsHtml + quickActions + insights;
+
+                document.getElementById('homeTransfer')?.addEventListener('click', showTransferModal);
+                document.getElementById('homeDeposit')?.addEventListener('click', ()=>{
+                    let amt = parseFloat(prompt('Enter deposit amount:', '100')) || 0;
+                    if(amt>0) {
+                        currentUser.accounts.checking.balance += amt;
+                        let ref = 'DEP'+Math.floor(Math.random()*10000);
+                        currentUser.transactions.push({ id: ref, date: new Date().toISOString().slice(0,10), desc: 'Cash deposit', amount: amt, from: '', to: 'checking', ref: ref, status: 'SUCCESSFUL' });
+                        updateTotalBalance();
+                        renderHome();
+                        alert('Deposit successful');
+                    }
+                });
+                document.getElementById('homeBillPay')?.addEventListener('click', ()=>{
+                    alert('Bill pay flow (demo). Use transfer to simulate.');
+                });
+            }
+
+            // ----- TRANSFER MODAL (step by step) -----
+            function showTransferModal() {
+                const modal = document.getElementById('transferModal');
+                const content = document.getElementById('transferModalContent');
+                // Step 1: Select accounts
+                content.innerHTML = `
+                    <h3 class="text-xl font-bold mb-4">Transfer</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">From account</label>
+                            <select id="fromAccount" class="w-full border rounded-xl p-3">
+                                <option value="checking">Checking (${currentUser.accounts.checking.masked}) · $${currentUser.accounts.checking.balance.toFixed(2)}</option>
+                                <option value="savings">Savings (${currentUser.accounts.savings.masked}) · $${currentUser.accounts.savings.balance.toFixed(2)}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">To account</label>
+                            <select id="toAccount" class="w-full border rounded-xl p-3">
+                                <option value="savings">Savings (internal)</option>
+                                <option value="checking">Checking (internal)</option>
+                                <option value="external">External (demo)</option>
+                            </select>
+                        </div>
+                        <button id="step1Next" class="w-full bg-cyan-700 text-white py-3 rounded-xl">Next</button>
+                        <button id="closeTransferModal" class="w-full border py-3 rounded-xl">Cancel</button>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                document.getElementById('step1Next').addEventListener('click', step2);
+                document.getElementById('closeTransferModal').addEventListener('click', ()=> modal.classList.add('hidden'));
+            }
+
+            function step2() {
+                const modal = document.getElementById('transferModal');
+                const content = document.getElementById('transferModalContent');
+                const from = document.getElementById('fromAccount').value;
+                const to = document.getElementById('toAccount').value;
+                content.innerHTML = `
+                    <h3 class="text-xl font-bold mb-4">Enter amount</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Amount ($)</label>
+                            <input type="number" id="transferAmount" min="0.01" step="0.01" value="100" class="w-full border rounded-xl p-3">
+                        </div>
+                        <button id="step2Next" class="w-full bg-cyan-700 text-white py-3 rounded-xl">Next</button>
+                        <button id="step2Back" class="w-full border py-3 rounded-xl">Back</button>
+                    </div>
+                `;
+                document.getElementById('step2Next').addEventListener('click', ()=> step3(from, to));
+                document.getElementById('step2Back').addEventListener('click', showTransferModal);
+            }
+
+            function step3(from, to) {
+                const amount = parseFloat(document.getElementById('transferAmount').value);
+                if (isNaN(amount) || amount <= 0) { alert('Enter valid amount'); return; }
+                const modal = document.getElementById('transferModal');
+                const content = document.getElementById('transferModalContent');
+                // Validation
+                if (currentUser.accounts[from].balance < amount) {
+                    content.innerHTML = `<p class="text-red-600">Insufficient funds.</p><button id="closeTransferModal" class="w-full mt-4 border py-3 rounded-xl">Close</button>`;
+                    document.getElementById('closeTransferModal').addEventListener('click', ()=> modal.classList.add('hidden'));
+                    return;
+                }
+                // Fraud check: amount > 1000 flag
+                let fraudFlag = amount > 1000;
+                if (fraudFlag) {
+                    content.innerHTML = `<p class="text-amber-600">Amount above risk threshold. Transaction held for review. (demo fraud hold)</p><button id="closeTransferModal" class="w-full mt-4 border py-3 rounded-xl">Close</button>`;
+                    document.getElementById('closeTransferModal').addEventListener('click', ()=> modal.classList.add('hidden'));
+                    return;
+                }
+                // Process transfer
+                currentUser.accounts[from].balance -= amount;
+                if (to === 'checking' || to === 'savings') {
+                    currentUser.accounts[to].balance += amount;
+                } else {
+                    // external: just deduct, no internal add
+                }
+                // Create transaction record
+                let ref = 'TR' + Math.floor(Math.random()*1000000);
+                let transaction = {
+                    id: ref,
+                    date: new Date().toISOString().slice(0,10),
+                    desc: `Transfer to ${to}`,
+                    amount: -amount,
+                    from: from,
+                    to: to,
+                    ref: ref,
+                    status: 'SUCCESSFUL'
+                };
+                currentUser.transactions.push(transaction);
+                updateTotalBalance();
+
+                // Generate receipt
+                const receipt = `
+                    <h3 class="text-xl font-bold mb-3">Transaction Receipt</h3>
+                    <p><span class="font-semibold">Status:</span> SUCCESSFUL</p>
+                    <p><span class="font-semibold">Reference:</span> ${ref}</p>
+                    <p><span class="font-semibold">Date:</span> ${new Date().toLocaleString()}</p>
+                    <p><span class="font-semibold">From:</span> ${from} (${currentUser.accounts[from].masked})</p>
+                    <p><span class="font-semibold">To:</span> ${to}</p>
+                    <p><span class="font-semibold">Amount:</span> $${amount.toFixed(2)}</p>
+                    <p><span class="font-semibold">Fee:</span> $0.00</p>
+                    <p><span class="font-semibold">Total debited:</span> $${amount.toFixed(2)}</p>
+                    <p class="text-xs text-slate-500 mt-2">Support: 1-800-VERO-BANK</p>
+                `;
+                document.getElementById('receiptContent').innerHTML = receipt;
+                document.getElementById('receiptModal').classList.remove('hidden');
+                modal.classList.add('hidden');
+
+                // Show success dashboard after a moment
+                setTimeout(() => {
+                    document.getElementById('receiptModal').classList.add('hidden');
+                    showSuccessDashboard(amount, from, to, ref);
+                }, 2000);
+            }
+
+            function showSuccessDashboard(amount, from, to, ref) {
+                const modal = document.getElementById('successDashboardModal');
+                const content = document.getElementById('successDashboardContent');
+                content.innerHTML = `
+                    <div class="text-center mb-4">
+                        <i class="fas fa-check-circle text-6xl text-green-500 mb-2"></i>
+                        <h2 class="text-2xl font-bold">Transaction Successful</h2>
+                        <p class="text-slate-500">Reference: ${ref}</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl mb-4">
+                        <p class="flex justify-between"><span>Amount transferred:</span><span class="font-bold">$${amount.toFixed(2)}</span></p>
+                        <p class="flex justify-between"><span>Updated checking:</span><span>$${currentUser.accounts.checking.balance.toFixed(2)}</span></p>
+                        <p class="flex justify-between"><span>Updated savings:</span><span>$${currentUser.accounts.savings.balance.toFixed(2)}</span></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="downloadReceipt" class="bg-cyan-100 text-cyan-800 py-2 rounded-xl"><i class="fas fa-download mr-1"></i>Download</button>
+                        <button id="shareReceipt" class="bg-cyan-100 text-cyan-800 py-2 rounded-xl"><i class="fas fa-share mr-1"></i>Share</button>
+                        <button id="anotherTransfer" class="col-span-2 bg-cyan-700 text-white py-2 rounded-xl">Make another transfer</button>
+                        <button id="backToDashboard" class="col-span-2 border py-2 rounded-xl">Return to dashboard</button>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                document.getElementById('anotherTransfer').addEventListener('click', ()=>{
+                    modal.classList.add('hidden');
+                    showTransferModal();
+                });
+                document.getElementById('backToDashboard').addEventListener('click', ()=>{
+                    modal.classList.add('hidden');
+                    renderHome();
+                });
+                // dummy download/share
+                document.getElementById('downloadReceipt').addEventListener('click', ()=> alert('Receipt downloaded (demo)'));
+                document.getElementById('shareReceipt').addEventListener('click', ()=> alert('Share simulated'));
+            }
+
+            // ----- TRANSACTION HISTORY -----
+            function renderHistory() {
+                if (!currentUser) return;
+                let txs = currentUser.transactions.slice().reverse();
+                pane.innerHTML = `
+                    <h3 class="font-bold text-lg mb-3">Transaction History</h3>
+                    <div class="space-y-2">
+                        ${txs.map(t => `
+                            <div class="bg-white p-3 rounded-xl border flex justify-between items-center transaction-row" data-ref="${t.ref}">
+                                <div>
+                                    <span class="font-medium">${t.desc}</span>
+                                    <span class="text-xs text-slate-500 block">${t.date} · ${t.ref}</span>
+                                </div>
+                                <span class="${t.amount > 0 ? 'text-green-600' : 'text-red-600'}">$${Math.abs(t.amount).toFixed(2)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                document.querySelectorAll('.transaction-row').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        let ref = el.dataset.ref;
+                        let tx = currentUser.transactions.find(t => t.ref === ref);
+                        if (tx) {
+                            let receipt = `
+                                <h3 class="text-xl font-bold mb-3">Transaction Receipt</h3>
+                                <p><span class="font-semibold">Status:</span> ${tx.status}</p>
+                                <p><span class="font-semibold">Reference:</span> ${tx.ref}</p>
+                                <p><span class="font-semibold">Date:</span> ${tx.date}</p>
+                                <p><span class="font-semibold">Description:</span> ${tx.desc}</p>
+                                <p><span class="font-semibold">Amount:</span> $${Math.abs(tx.amount).toFixed(2)}</p>
+                                <p><span class="font-semibold">From:</span> ${tx.from || 'N/A'}</p>
+                                <p><span class="font-semibold">To:</span> ${tx.to || 'N/A'}</p>
+                                <button id="closeReceipt" class="w-full mt-4 bg-cyan-700 text-white py-2 rounded-xl">Close</button>
+                            `;
+                            document.getElementById('receiptContent').innerHTML = receipt;
+                            document.getElementById('receiptModal').classList.remove('hidden');
+                            document.getElementById('closeReceipt').addEventListener('click', ()=> document.getElementById('receiptModal').classList.add('hidden'));
+                        }
+                    });
+                });
+            }
+
+            // ----- CARDS SECTION -----
+            function renderCards() {
+                if (!currentUser) return;
+                let card = currentUser.cards.main;
+                pane.innerHTML = `
+                    <div class="bg-gradient-to-r from-cyan-600 to-cyan-800 text-white p-5 rounded-2xl mb-4 shadow-lg">
+                        <div class="flex justify-between items-start"><i class="fas fa-wifi text-2xl"></i><span>VERO</span></div>
+                        <div class="text-xl tracking-widest my-4">•••• •••• •••• ${card.last4}</div>
+                        <div class="flex justify-between"><span>${currentUser.email.toUpperCase()}</span><span>09/28</span></div>
+                    </div>
+                    <div class="flex gap-3 mb-4">
+                        <button id="freezeCardBtn" class="flex-1 bg-white border p-3 rounded-xl text-sm"><i class="fas fa-snowflake mr-1"></i>${card.frozen ? 'Unfreeze' : 'Freeze'}</button>
+                        <button id="setLimitBtn" class="flex-1 bg-white border p-3 rounded-xl text-sm"><i class="fas fa-sliders-h mr-1"></i>Set limit</button>
+                        <button id="reportLostBtn" class="flex-1 bg-white border p-3 rounded-xl text-sm"><i class="fas fa-exclamation-triangle mr-1"></i>Report lost</button>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border">
+                        <h4 class="font-semibold mb-2">Spending limit</h4>
+                        <p>Current limit: $${card.limit}</p>
+                    </div>
+                `;
+                document.getElementById('freezeCardBtn').addEventListener('click', ()=>{
+                    card.frozen = !card.frozen;
+                    renderCards();
+                    alert(card.frozen ? 'Card frozen' : 'Card unfrozen');
+                });
+                document.getElementById('setLimitBtn').addEventListener('click', ()=>{
+                    let newLimit = prompt('Enter new spending limit', card.limit);
+                    if (newLimit) { card.limit = parseFloat(newLimit); renderCards(); }
+                });
+                document.getElementById('reportLostBtn').addEventListener('click', ()=>{
+                    if (confirm('Report card as lost? This will freeze it.')) {
+                        card.frozen = true;
+                        renderCards();
+                        alert('Card reported lost and frozen.');
+                    }
+                });
+            }
+
+            // ----- AI ASSISTANT -----
+            const aiModal = document.getElementById('aiChatModal');
+            const aiIcon = document.getElementById('aiFloatingIcon');
+            const closeAiChat = document.getElementById('closeAiChat');
+            const sendBtn = document.getElementById('sendChatBtn');
+            const chatInput = document.getElementById('chatInput');
+            const chatMessages = document.getElementById('chatMessages');
+
+            function openAIChat() {
+                aiModal.classList.remove('hidden');
+            }
+            aiIcon.addEventListener('click', openAIChat);
+            closeAiChat.addEventListener('click', ()=> aiModal.classList.add('hidden'));
+            sendBtn.addEventListener('click', sendChat);
+            chatInput.addEventListener('keypress', (e)=> { if(e.key==='Enter') sendChat(); });
+
+            function sendChat() {
+                let txt = chatInput.value.trim();
+                if (!txt) return;
+                chatMessages.innerHTML += `<div class="chat-message-user p-3 max-w-[80%] self-end ml-auto">${txt}</div>`;
+                chatInput.value = '';
+                // simple intent
+                setTimeout(() => {
+                    let reply = '';
+                    let lower = txt.toLowerCase();
+                    if (lower.includes('balance')) {
+                        let total = currentUser.accounts.checking.balance + currentUser.accounts.savings.balance;
+                        reply = `Your total balance is $${total.toFixed(2)}.`;
+                    } else if (lower.includes('receipt') || lower.includes('last transaction')) {
+                        let last = currentUser.transactions[currentUser.transactions.length-1];
+                        reply = last ? `Last transaction: ${last.desc} for $${Math.abs(last.amount).toFixed(2)} on ${last.date}. Ref: ${last.ref}` : 'No transactions yet.';
+                    } else if (lower.includes('transfer')) {
+                        reply = 'To transfer, go to Transfer tab and follow steps. I can guide you. Would you like to start a transfer?';
+                    } else if (lower.includes('lost card')) {
+                        reply = 'I can freeze your card immediately to prevent unauthorized transactions. Would you like me to proceed? (simulated)';
+                    } else {
+                        reply = 'I am here to help. You can ask about balance, receipts, transfers, or card issues.';
+                    }
+                    chatMessages.innerHTML += `<div class="chat-message-ai p-3 max-w-[80%]">${reply}</div>`;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 600);
+            }
+
+            // Close modals on outside click
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('fixed') && e.target.id.includes('Modal')) {
+                    e.target.classList.add('hidden');
+                }
+            });
+
+            // Set default active nav
+            document.querySelector('[data-tab="home"]').classList.add('text-cyan-700', 'font-medium');
+        })();
+    </script>
+    <div class="fixed bottom-2 left-2 text-white/40 text-xs">VERO BANK · step by step flows</div>
+</body>
+</html>
